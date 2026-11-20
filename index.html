@@ -2388,7 +2388,10 @@ function viewPlayer(r){
   return h;
 }
 
-/* Store-Links (Weiterempfehlen / Bewerten) */
+/* Weiterempfehlen: nur EIN neutraler Link (download.html auf GitHub Pages leitet
+   jedes Handy in seinen Store). Apple erlaubt in der iOS-App keine Hinweise auf
+   andere Plattformen - deshalb steht hier weder "Android" noch ein Play-Link im Text. */
+const DOWNLOAD_URL = 'https://simaehlmann-cloud.github.io/pitchpro/download.html';
 const STORE_IOS = 'https://apps.apple.com/app/id6821731497';
 const STORE_ANDROID = 'https://play.google.com/store/apps/details?id=de.pitchpro.app';
 function rateHref(){
@@ -3925,7 +3928,7 @@ Object.assign(A, {
   },
   recommend(){
     const t = T();
-    shareText(t.recommendText + '\n\niPhone/iPad: ' + STORE_IOS + '\nAndroid: ' + STORE_ANDROID, 'PitchPro');
+    shareText(t.recommendText + '\n\n' + DOWNLOAD_URL, 'PitchPro');
   },
   assignTeam(el){
     const m = matchById(el.dataset.id); if(!m) return;
