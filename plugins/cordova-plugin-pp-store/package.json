@@ -1,0 +1,11 @@
+{
+  "name": "cordova-plugin-pp-store",
+  "version": "1.0.0",
+  "description": "Vollversion von PitchPro per In-App-Kauf (StoreKit 2, nur iOS)",
+  "cordova": {
+    "id": "cordova-plugin-pp-store",
+    "platforms": ["ios"]
+  },
+  "keywords": ["ecosystem:cordova", "cordova-ios"],
+  "license": "MIT"
+}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
+        id="cordova-plugin-pp-store"
+        version="1.0.0">
+
+    <name>PpStore</name>
+    <description>Vollversion von PitchPro per In-App-Kauf (StoreKit 2, nur iOS).</description>
+    <license>MIT</license>
+
+    <engines>
+        <engine name="cordova-ios" version=">=7.0.0" />
+    </engines>
+
+    <js-module src="www/ppstore.js" name="PpStore">
+        <clobbers target="PpStore" />
+    </js-module>
+
+    <!-- Nur iOS. Android bleibt eine Kauf-App ohne In-App-Kauf; der
+         Android-Workflow bindet dieses Plugin nicht ein. -->
+    <platform name="ios">
+        <config-file target="config.xml" parent="/*">
+            <feature name="PpStore">
+                <param name="ios-package" value="PpStore" />
+                <param name="onload" value="true" />
+            </feature>
+        </config-file>
+        <!-- Quelldatei flach im Plugin-Ordner, wie beim Teilen-Plugin -->
+        <source-file src="PpStore.swift" />
+        <framework src="StoreKit.framework" />
+    </platform>
+</plugin>
