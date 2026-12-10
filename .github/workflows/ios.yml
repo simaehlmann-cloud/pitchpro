@@ -38,9 +38,10 @@ on:
 jobs:
   build:
     # Festgepinnt statt macos-latest: "latest" wandert ohne Vorwarnung auf
-    # eine neue Xcode-Fassung. Apple verlangt seit 28.04.2026 Xcode 26 /
-    # iOS-26-SDK; jedes Fruehjahr kommt eine neue Pflichtfassung dazu.
-    runs-on: macos-26
+    # eine neue Xcode-Fassung. GitHub fuehrt die Laeufer seit Xcode 27 nach
+    # Xcode-Fassung ("xcode-27") statt nach macOS-Version. Jedes Jahr hier
+    # und unten bei "Xcode auswählen" die Zahl nachziehen.
+    runs-on: xcode-27
 
     env:
       APP_ID: de.pitchpro.app
@@ -73,8 +74,9 @@ jobs:
         run: |
           set -e
           ls /Applications | grep -i '^Xcode' || true
-          APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          [ -n "$APP" ] || { echo "::error::Kein Xcode 26 auf diesem Laeufer gefunden."; exit 1; }
+          # Nur Release-Fassungen, keine Betas (Xcode_27_beta_*.app)
+          APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -vi beta | sort -V | tail -1)
+          [ -n "$APP" ] || { echo "::error::Kein Xcode 27 auf diesem Laeufer gefunden."; exit 1; }
           sudo xcode-select -switch "$APP"
           xcodebuild -version
 
@@ -139,6 +141,9 @@ jobs:
           cordova plugin add "$PLUGIN_STATUSLEISTE" --no-telemetry
           cordova plugin add "$PLUGIN_WACH" --no-telemetry
           cordova plugin add "$PLUGIN_ERINNERUNG" --no-telemetry
+          # Vollversion per In-App-Kauf (StoreKit 2). Nur iOS - im Play Store
+          # bleibt PitchPro eine Kauf-App, android.yml bindet es nicht ein.
+          cordova plugin add ../plugins/cordova-plugin-pp-store --no-telemetry
           # Das eigene Teilen-Plugin (plugins/cordova-plugin-tb-share) ist
           # reines Android und wird hier bewusst nicht eingebunden.
           cordova plugin ls
@@ -221,6 +226,17 @@ jobs:
               fi
             done
           fi
+
+          # In-App-Kauf: Plugin muss im Projekt stecken, sonst bleibt die
+          # iOS-Fassung fuer alle auf "ein Team, drei Spiele" stehen.
+          if ! find platforms/ios -name 'PpStore.swift' | grep -q .; then
+            echo "::error::PpStore.swift fehlt im Projekt - In-App-Kauf nicht eingebunden."; FEHLER=1
+          fi
+          SWIFTV=$(grep -m1 -o 'SWIFT_VERSION = [^;]*;' $(find platforms/ios -name project.pbxproj | head -1) | sed 's/.*= *//; s/;$//' || true)
+          MINIOS=$(grep -m1 -o 'IPHONEOS_DEPLOYMENT_TARGET = [^;]*;' $(find platforms/ios -name project.pbxproj | head -1) | sed 's/.*= *//; s/;$//' || true)
+          echo "Swift-Version:    ${SWIFTV:-FEHLT}"
+          echo "Mindest-iOS:      ${MINIOS:-FEHLT}"
+          case "$MINIOS" in 1[6-9]*|2*) ;; *) echo "::warning::Mindest-iOS ist '$MINIOS' - AppTransaction braucht iOS 16. Bitte pruefen.";; esac
 
           exit $FEHLER
 
