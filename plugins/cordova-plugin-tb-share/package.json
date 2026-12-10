@@ -1,11 +1,20 @@
 {
-  "name": "cordova-plugin-pp-store",
-  "version": "1.0.0",
-  "description": "Vollversion von PitchPro per In-App-Kauf (StoreKit 2, nur iOS)",
+  "name": "cordova-plugin-tb-share",
+  "version": "1.1.0",
+  "description": "Teilt in JavaScript erzeugte Dateien ueber das Android-Teilen-Menue.",
   "cordova": {
-    "id": "cordova-plugin-pp-store",
-    "platforms": ["ios"]
+    "id": "cordova-plugin-tb-share",
+    "platforms": [
+      "android"
+    ]
   },
-  "keywords": ["ecosystem:cordova", "cordova-ios"],
+  "keywords": [
+    "cordova",
+    "android",
+    "share",
+    "ecosystem:cordova",
+    "cordova-android"
+  ],
+  "author": "Simon Mählmann",
   "license": "MIT"
 }
