@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <!-- WICHTIG: Vor jedem Play-Store-Update die version erhoehen (z.B. 1.0.0 -> 1.0.1) -->
-<widget id="de.pitchpro.app" version="1.1.2" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0" xmlns:android="http://schemas.android.com/apk/res/android">
+<widget id="de.pitchpro.app" version="1.2.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0" xmlns:android="http://schemas.android.com/apk/res/android">
     <name>PitchPro</name>
     <description>Tore, Karten und Wechsel am Spielfeldrand protokollieren – mit Spielzeiten und Wechselerinnerung</description>
     <author email="smaehlmann.appdev@gmail.com">Simon Mählmann</author>
@@ -52,8 +52,11 @@
          App Store Connect genauso eingetragen sein.
          ================================================================= -->
     <platform name="ios">
-        <!-- iOS 15 und neuer. Apple nimmt kuenftig keine niedrigeren Werte an. -->
-        <preference name="deployment-target" value="15.0" />
+        <!-- iOS 16 und neuer. Die Pruefung, ob jemand PitchPro noch als
+             Kauf-App bezahlt hat (AppTransaction), gibt es erst ab iOS 16. -->
+        <preference name="deployment-target" value="16.0" />
+        <!-- Fuer das Swift-Plugin cordova-plugin-pp-store (In-App-Kauf) -->
+        <preference name="SwiftVersion" value="5.0" />
 
         <!-- Kein Gummiband-Effekt am Seitenrand: die Kopfzeile bleibt stehen,
              gescrollt wird nur der Inhalt. -->
