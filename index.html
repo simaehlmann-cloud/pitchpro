@@ -1904,6 +1904,7 @@ function viewHome(){
     (act ? '<div class="row2" style="margin-top:8px"><button class="btn soft" data-act="goStats">' + esc(t.statsBtn) + '</button>' +
       '<button class="btn soft" data-act="pastMatch">' + esc(t.pastMatch) + '</button></div>' : '') +
     '<button class="btn soft" data-act="xReceive" style="margin-top:8px">' + esc(t.xRecvBtn) + '</button></div>';
+  h += kpHomeHtml();
   const bk = backupDue();
   if(bk) h += '<div class="due" style="border-color:var(--line);background:var(--surface)"><h3 style="color:var(--text);font-size:17px">' + esc(t.backupDueTitle) + '</h3>' +
     '<div class="hint" style="margin:0 0 10px;font-size:14px">' + esc(bk.never ? t.backupNever(bk.n) : t.backupAgo(bk.days, bk.n)) + '</div>' +
@@ -2570,7 +2571,8 @@ function viewReport(r){
     const tm = teamById(m.ownTeamId), own = tm && tm.isOwn;
     h += '<div class="row2" style="margin-top:8px"><button class="btn ghost" data-act="editMatch">' + esc(t.editMatch) + '</button>' +
       '<button class="btn ghost" data-act="assignTeam" data-id="' + m.id + '">' + esc(t.assignTeam) + '</button></div>' +
-      '<div class="hint" style="text-align:center">' + esc(t.assignCur(own ? tm.name : t.assignNone)) + '</div>';
+      '<div class="hint" style="text-align:center">' + esc(t.assignCur(own ? tm.name : t.assignNone)) + '</div>' +
+      kpReportHtml(m);
   }
   h += '<div class="sec"><h2>' + esc(t.events) + '</h2></div>' + (m.events.length ? '<div class="card" style="padding:4px 14px">' +
     sortEvents(m.events).map(e => '<div class="ev"><span class="mi num">' + fmtMinute(e, m) + '</span><span class="tx">' + esc(describe(m, e)) +
@@ -3972,6 +3974,7 @@ function xchMerge(target, inc, mode){
   return cleanMatch(tgt) || target;
 }
 function xchStore(m){
+  m = kpAfterReceive(m);
   const i = DB.matches.findIndex(x => x.id === m.id);
   if(i === -1) DB.matches.push(m); else DB.matches[i] = m;
   DB.matches.sort((a, b) => matchDate(b) - matchDate(a));
@@ -4189,6 +4192,22 @@ Object.assign(A, {
 });
 
 Object.assign(I18N.de, {
+  kpLinkBtn: '🔗 Mit Kaderplaner-Spieltag verknüpfen', kpLinkTitle: 'Kaderplaner-Spieltag wählen',
+  kpLinkSub: 'Ergebnis, Torschützen und Spielminuten gehen dann an diesen Spieltag.',
+  kpNoCand: 'Kein freier Spieltag im Kaderplaner – dort zuerst anlegen.',
+  kpLinked: (n, total) => 'Verknüpft – ' + n + ' von ' + total + ' Spielern zugeordnet.',
+  kpLinkedTo: s => '🔗 Im Kaderplaner: ' + s, kpLinkedUnknown: 'Spieltag nicht (mehr) vorhanden',
+  kpUnmapped: s => 'Nicht zugeordnet (fehlen im Kaderplaner): ' + s,
+  kpChange: 'Verknüpfung ändern', kpUnlink: 'Verknüpfung lösen',
+  kpUnlinked: 'Verknüpfung gelöst. Das Ergebnis im Kaderplaner bleibt stehen.',
+  kpAutoTitle: '🔗 Kaderplaner',
+  kpAutoText: (n, offen) => n + (n === 1 ? ' Spiel passt' : ' Spiele passen') + ' zu einem Spieltag im Kaderplaner' + (offen > n ? ' (weitere ' + (offen - n) + ' im Spielbericht einzeln verknüpfen)' : '') + '.',
+  kpOpenHint: n => n + (n === 1 ? ' Spiel ist' : ' Spiele sind') + ' noch keinem Spieltag zugeordnet – im Spielbericht einzeln verknüpfen.',
+  kpAutoBtn: '🔗 Alle verknüpfen', kpAutoSub: 'Gleiches Datum, bei mehreren Spielen am Tag passender Gegner:',
+  kpAutoDo: n => n + (n === 1 ? ' Spiel verknüpfen' : ' Spiele verknüpfen'),
+  kpAutoDone: n => n + (n === 1 ? ' Spiel' : ' Spiele') + ' verknüpft.',
+  kpHasResult: 'Ergebnis vorhanden',
+  kpDay: d => d === 0 ? 'gleicher Tag' : d + (d === 1 ? ' Tag' : ' Tage') + ' daneben',
   xSendTitle: 'An PitchPro senden', xSendPkgTitle: 'Spieltag an Helfer senden',
   xSendBtn: '📲 An PitchPro senden', xSendPkgBtn: '📲 Spieltag an Helfer senden',
   xSendPkgHint: 'Ein Elternteil protokolliert mit seinem PitchPro und schickt dir danach den Bericht zurück.',
@@ -4242,6 +4261,22 @@ Object.assign(I18N.de, {
   xInSquad: 'dabei'
 });
 Object.assign(I18N.en, {
+  kpLinkBtn: '🔗 Link to squad planner matchday', kpLinkTitle: 'Choose squad planner matchday',
+  kpLinkSub: 'Result, scorers and playing time will go to this matchday.',
+  kpNoCand: 'No free matchday in the squad planner – create it there first.',
+  kpLinked: (n, total) => 'Linked – ' + n + ' of ' + total + ' players matched.',
+  kpLinkedTo: s => '🔗 In the squad planner: ' + s, kpLinkedUnknown: 'matchday no longer exists',
+  kpUnmapped: s => 'Not matched (missing in the squad planner): ' + s,
+  kpChange: 'Change link', kpUnlink: 'Remove link',
+  kpUnlinked: 'Link removed. The result in the squad planner stays.',
+  kpAutoTitle: '🔗 Squad planner',
+  kpAutoText: (n, offen) => n + (n === 1 ? ' match fits' : ' matches fit') + ' a matchday in the squad planner' + (offen > n ? ' (link the other ' + (offen - n) + ' one by one in the report)' : '') + '.',
+  kpOpenHint: n => n + (n === 1 ? ' match is' : ' matches are') + ' not linked to a matchday yet – link them one by one in the report.',
+  kpAutoBtn: '🔗 Link all', kpAutoSub: 'Same date; with several matches that day, matching opponent:',
+  kpAutoDo: n => 'Link ' + n + (n === 1 ? ' match' : ' matches'),
+  kpAutoDone: n => n + (n === 1 ? ' match' : ' matches') + ' linked.',
+  kpHasResult: 'result entered',
+  kpDay: d => d === 0 ? 'same day' : d + (d === 1 ? ' day' : ' days') + ' apart',
   xSendTitle: 'Send to PitchPro', xSendPkgTitle: 'Send matchday to a helper',
   xSendBtn: '📲 Send to PitchPro', xSendPkgBtn: '📲 Send matchday to a helper',
   xSendPkgHint: 'A parent logs the match in their PitchPro and sends the report back to you afterwards.',
@@ -4469,12 +4504,180 @@ function startFromKaderplaner(d){
   STACK = [{ v: 'home' }];
   prepareFromMatchday(md, { matchId: d.matchId, names });
 }
+/* ---------------------------------------------------------------------
+   VERKNUEPFEN MIT KADERPLANER-SPIELTAGEN (nur eingebettet)
+   Spiele, die nicht im Kaderplaner gestartet wurden - im eigenen PitchPro
+   eines Helfers protokolliert, als Bericht empfangen oder per Sicherung
+   uebernommen -, kennen ihren Spieltag nicht. Der Kaderplaner schickt
+   seine Spieltage (kp:matchdays); hier wird ein Spiel einem Spieltag
+   zugeordnet und die Spieler ueber Name, Vorname bzw. Rueckennummer.
+   Danach meldet bridgeAfterSave das Ergebnis wie bei jedem verknuepften
+   Spiel. kp:receive { matchId } oeffnet "Empfangen" und verknuepft den
+   naechsten empfangenen Bericht direkt mit diesem Spieltag.
+   Eigenstaendig (Web, Stores) ist der ganze Block ohne Wirkung.
+--------------------------------------------------------------------- */
+let KP_MD = [];
+let KP_RECV = null;   // { matchId, until } - Spieltag fuer den naechsten empfangenen Bericht
+function kpTakeMatchdays(list){
+  if(!Array.isArray(list)) return;
+  KP_MD = list.slice(0, 400).map(x => {
+    if(!x || typeof x !== 'object' || typeof x.matchId !== 'string' || !KP_ID.test(x.matchId)) return null;
+    const date = typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : '';
+    if(!date) return null;
+    const players = (Array.isArray(x.players) ? x.players : []).slice(0, 80).map(p => {
+      if(!p || typeof p !== 'object' || typeof p.id !== 'string' || !KP_ID.test(p.id)) return null;
+      const name = kpStr(p.name, 60); if(!name) return null;
+      const n = Number(p.number);
+      return { id: p.id, name, number: p.number !== '' && p.number != null && isFinite(n) ? n : null };
+    }).filter(Boolean);
+    return { matchId: x.matchId, date, team: kpStr(x.team, 50), opponent: kpStr(x.opponent, 50),
+             home: x.home !== false, result: x.result === true, players };
+  }).filter(Boolean);
+  const r = cur();
+  if(!sheetOpen() && r && (r.v === 'home' || r.v === 'report')) render(false);
+}
+const kpIso = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const kpDayMs = iso => Date.parse(iso + 'T12:00:00');
+const kpFirst = s => String(s || '').trim().split(/\s+/)[0].toLowerCase();
+const kpNorm = s => String(s || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+const kpLinkedIds = except => new Set(DB.matches.filter(m => m.kp && m.id !== except).map(m => m.kp.matchId));
+const kpMdById = id => KP_MD.find(x => x.matchId === id) || null;
+/* Gegnername aehnlich? ("TSV Hagen E1" ~ "Hagen") */
+function kpSameOpp(a, b){
+  const x = kpNorm(a), y = kpNorm(b);
+  return !!x && !!y && (x.indexOf(y) !== -1 || y.indexOf(x) !== -1);
+}
+/* PitchPro-Spieler -> Kaderplaner-ID. Nur eindeutige Treffer, in beide
+   Richtungen: erst voller Name, dann Vorname, zuletzt Rueckennummer. */
+function kpMapPlayers(m, md){
+  const ids = {}, used = new Set();
+  const step = test => m.ownPlayers.forEach(p => {
+    if(ids[p.id]) return;
+    const hits = md.players.filter(k => !used.has(k.id) && test(p, k));
+    if(hits.length !== 1) return;
+    if(m.ownPlayers.filter(q => !ids[q.id] && test(q, hits[0])).length !== 1) return;
+    ids[p.id] = hits[0].id; used.add(hits[0].id);
+  });
+  step((p, k) => p.name.trim().toLowerCase() === k.name.toLowerCase());
+  step((p, k) => p.name.charAt(0) !== '#' && kpFirst(p.name) === kpFirst(k.name));
+  step((p, k) => p.number != null && k.number != null && p.number === k.number);
+  return ids;
+}
+/* Freie Spieltage, naechstes Datum zuerst */
+function kpCandidates(m){
+  const day = kpDayMs(kpIso(matchDate(m))), linked = kpLinkedIds(m.id);
+  return KP_MD.filter(x => !linked.has(x.matchId))
+    .map(x => ({ x, d: Math.round(Math.abs(kpDayMs(x.date) - day) / 864e5) }))
+    .sort((a, b) => a.d - b.d || (kpSameOpp(b.x.opponent, m.oppName) ? 1 : 0) - (kpSameOpp(a.x.opponent, m.oppName) ? 1 : 0))
+    .slice(0, 8);
+}
+/* Eindeutige Paare fuer "Alle verknuepfen": gleicher Tag, bei mehreren
+   Spieltagen an diesem Tag zusaetzlich passender Gegner. */
+function kpAutoPairs(){
+  if(!EMBEDDED || !KP_MD.length) return [];
+  const linked = kpLinkedIds(null);
+  const pairs = [];
+  DB.matches.filter(m => !m.kp && m.clock.status === 'finished').forEach(m => {
+    const iso = kpIso(matchDate(m));
+    let c = KP_MD.filter(x => x.date === iso && !linked.has(x.matchId));
+    if(c.length > 1) c = c.filter(x => kpSameOpp(x.opponent, m.oppName));
+    if(c.length === 1) pairs.push({ m, x: c[0] });
+  });
+  // Ein Spieltag darf nur einmal vorkommen
+  const n = {}; pairs.forEach(p => { n[p.x.matchId] = (n[p.x.matchId] || 0) + 1; });
+  return pairs.filter(p => n[p.x.matchId] === 1);
+}
+function kpLinkMatch(m, x){
+  const ids = kpMapPlayers(m, x);
+  const i = DB.matches.findIndex(y => y.id === m.id);
+  if(i === -1) return null;
+  DB.matches[i] = Object.assign({}, m, { kp: { matchId: x.matchId, ids } });
+  return { mapped: Object.keys(ids).length, total: m.ownPlayers.length };
+}
+const kpMdLabel = x => (x.opponent ? (x.home ? '' : '@ ') + x.opponent : '–');
+const kpMdSub = (x, d) => { const t = T(); return [x.team, fmtDate(kpDayMs(x.date)), d == null ? '' : t.kpDay(d), x.result ? t.kpHasResult : ''].filter(Boolean).join(' · '); };
+function kpOpenLink(m){
+  const t = T(), c = kpCandidates(m);
+  openSheet(t.kpLinkTitle, t.kpLinkSub,
+    (c.length ? c.map(({ x, d }) => act('kpLinkDo', kpMdLabel(x), kpMdSub(x, d), null, ' data-id="' + m.id + '" data-md="' + x.matchId + '"')).join('')
+              : '<div class="empty">' + esc(t.kpNoCand) + '</div>') +
+    (m.kp ? '<button class="btn ghost" data-act="kpUnlink" data-id="' + m.id + '" style="margin-top:8px">' + esc(t.kpUnlink) + '</button>' : ''));
+}
+/* Hinweis- und Knopfzeilen im Spielbericht */
+function kpReportHtml(m){
+  if(!EMBEDDED || m.clock.status !== 'finished') return '';
+  const t = T();
+  if(!m.kp) return KP_MD.length ? '<button class="btn soft" data-act="kpLink" data-id="' + m.id + '" style="margin-top:8px">' + esc(t.kpLinkBtn) + '</button>' : '';
+  const x = kpMdById(m.kp.matchId);
+  const ohne = m.ownPlayers.filter(p => !m.kp.ids[p.id]).map(p => p.name);
+  return '<div class="hint" style="text-align:center">' + esc(t.kpLinkedTo(x ? kpMdLabel(x) + ' · ' + fmtDate(kpDayMs(x.date)) : t.kpLinkedUnknown)) + '</div>' +
+    (ohne.length ? '<div class="hint" style="text-align:center">' + esc(t.kpUnmapped(ohne.join(', '))) + '</div>' : '') +
+    (KP_MD.length ? '<button class="btn ghost" data-act="kpLink" data-id="' + m.id + '" style="margin-top:4px">' + esc(t.kpChange) + '</button>' : '');
+}
+/* Karte auf der Startseite */
+function kpHomeHtml(){
+  if(!EMBEDDED || !KP_MD.length) return '';
+  const t = T(), pairs = kpAutoPairs();
+  const offen = DB.matches.filter(m => !m.kp && m.clock.status === 'finished').length;
+  if(!offen) return '';
+  return '<div class="card" style="margin-top:12px"><div style="font-size:17px;font-weight:800">' + esc(t.kpAutoTitle) + '</div>' +
+    '<div class="hint" style="margin:4px 0 10px;font-size:14px">' + esc(pairs.length ? t.kpAutoText(pairs.length, offen) : t.kpOpenHint(offen)) + '</div>' +
+    (pairs.length ? '<button class="btn" data-act="kpLinkAll">' + esc(t.kpAutoBtn) + '</button>' : '') + '</div>';
+}
+Object.assign(A, {
+  kpLink(el){ const m = matchById(el.dataset.id); if(m) kpOpenLink(m); },
+  kpLinkDo(el){
+    const m = matchById(el.dataset.id), x = kpMdById(el.dataset.md);
+    if(!m || !x) return;
+    const r = kpLinkMatch(m, x); if(!r) return;
+    closeSheet(); save(); render(false);
+    toast(T().kpLinked(r.mapped, r.total));
+  },
+  kpUnlink(el){
+    const m = matchById(el.dataset.id); if(!m) return;
+    const i = DB.matches.findIndex(y => y.id === m.id); if(i === -1) return;
+    DB.matches[i] = Object.assign({}, m, { kp: null });
+    delete bridgeSent[m.id];
+    closeSheet(); save(); render(false); toast(T().kpUnlinked);
+  },
+  kpLinkAll(){
+    const t = T(), pairs = kpAutoPairs(); if(!pairs.length) return;
+    openSheet(t.kpAutoTitle, t.kpAutoSub,
+      pairs.map(({ m, x }) => '<div class="ev"><span class="tx"><b>' + esc((m.isHome ? m.ownName + ' – ' + m.oppName : m.oppName + ' – ' + m.ownName)) +
+        '</b><br>' + esc(fmtDate(matchDate(m)) + ' → ' + kpMdLabel(x) + (x.result ? ' (' + t.kpHasResult + ')' : '')) + '</span></div>').join('') +
+      '<button class="btn" data-act="kpLinkAllDo" style="margin-top:12px">' + esc(t.kpAutoDo(pairs.length)) + '</button>');
+  },
+  kpLinkAllDo(){
+    const pairs = kpAutoPairs();
+    pairs.forEach(({ m, x }) => kpLinkMatch(m, x));
+    closeSheet(); save(); render(false);
+    toast(T().kpAutoDone(pairs.length));
+  }
+});
+/* Empfangener Bericht -> direkt mit dem angefragten Spieltag verknuepfen */
+function kpAfterReceive(m){
+  if(!EMBEDDED || !KP_RECV || Date.now() > KP_RECV.until) return m;
+  if(m.kp || m.clock.status !== 'finished') return m;
+  const x = kpMdById(KP_RECV.matchId);
+  if(!x || kpLinkedIds(m.id).has(x.matchId)) return m;
+  KP_RECV = null;
+  const ids = kpMapPlayers(m, x);
+  setTimeout(() => toast(T().kpLinked(Object.keys(ids).length, m.ownPlayers.length)), 400);
+  return Object.assign({}, m, { kp: { matchId: x.matchId, ids } });
+}
 if(EMBEDDED && BRIDGE_ORIGIN){
   window.addEventListener('message', e => {
     if(e.source !== window.parent || e.origin !== BRIDGE_ORIGIN) return;
     const d = e.data;
     if(!d || typeof d !== 'object' || d.src !== 'kaderplaner' || d.v !== 1) return;
     if(d.type === 'kp:start-match') startFromKaderplaner(d);
+    else if(d.type === 'kp:matchdays') kpTakeMatchdays(d.list);
+    else if(d.type === 'kp:receive'){
+      if(typeof d.matchId === 'string' && KP_ID.test(d.matchId)){
+        KP_RECV = { matchId: d.matchId, until: Date.now() + 15 * 60000 };
+        STACK = [{ v: 'home' }]; render(true); A.xReceive();
+      }
+    }
     else if(d.type === 'kp:back') bridgeSend('pp:back', { handled: back() });
     else if(d.type === 'kp:caps') bridgeCaps.share = d.share === true;
     else if(d.type === 'kp:resync'){ bridgeLastClock = null; bridgeLastReminder = '-'; bridgeAfterSave(true); tick(false); syncNotification(Date.now()); }

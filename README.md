@@ -96,10 +96,14 @@ Play Store, App Store – ist das ohne jede Wirkung.
 | `pp:reminder` | PitchPro → Kaderplaner | Zeitpunkt der nächsten Wechselerinnerung (oder `null`) für eine Benachrichtigung |
 | `kp:caps` | Kaderplaner → PitchPro | `share: true`, wenn der Rahmen nativ teilen kann (Android-App) |
 | `pp:share` | PitchPro → Kaderplaner | Spielbericht/Statistik als Text teilen |
+| `kp:matchdays` | Kaderplaner → PitchPro | Liste der Spieltage (ID, Datum, Team, Gegner, Heim/Auswärts, Ergebnis vorhanden, Spieler mit Kaderplaner-IDs) – zum Verknüpfen von Spielen, die nicht im Kaderplaner gestartet wurden |
+| `kp:receive` | Kaderplaner → PitchPro | `matchId`: öffnet „Empfangen“; der nächste empfangene Bericht (15 Minuten lang) wird direkt mit diesem Spieltag verknüpft |
 
 Alle Nachrichten tragen `src` (`kaderplaner`/`pitchpro`) und `v: 1`. Das Ergebnis enthält keine
 Namen, nur Kaderplaner-IDs. Ein zweites `kp:start-match` mit derselben Spieltag-ID öffnet das
 vorhandene Spiel statt ein neues anzulegen.
+
+**Spiele nachträglich verknüpfen:** Spiele aus einem eigenständigen PitchPro – per Sicherung importiert oder als Bericht empfangen – kennen ihren Spieltag nicht. Eingebettet zeigt die Startseite dann die Karte „🔗 Kaderplaner“: „Alle verknüpfen“ ordnet Spiele mit eindeutigem Spieltag am selben Datum zu (bei mehreren am Tag zusätzlich über den Gegner), sonst geht es im Spielbericht einzeln. Spieler werden über vollen Namen, Vornamen oder Rückennummer zugeordnet. Danach meldet PitchPro das Ergebnis per `pp:result` wie bei jedem verknüpften Spiel. Hinweis: Beim Import einer Sicherung werden schon vorhandene Spiele (gleiche ID) übersprungen, spätere Änderungen kommen über eine erneute Sicherung also nicht an.
 
 ## Zusammenspiel mit TacticBoard
 
